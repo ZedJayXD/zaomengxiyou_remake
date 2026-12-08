@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://frpkw3hakeqa"]
+
+[ext_resource type="Script" uid="uid://cvdxlwhui280x" path="res://actors/player/player.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cq2oc66ohjcg7" path="res://assets/hero/role1/Role_1_Body_Empty.png" id="2_ax26v"]
+[ext_resource type="Texture2D" uid="uid://ciqr631iyckg0" path="res://assets/hero/role1/Role_1_Eq_Empty.png" id="3_lsqbn"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ax26v"]
+radius = 15.0
+height = 80.0
+
+[node name="Player" type="CharacterBody2D" unique_id=120764048]
+collision_layer = 2
+script = ExtResource("1")
+
+[node name="Visual" type="Node2D" parent="." unique_id=544936911]
+
+[node name="Body" type="Sprite2D" parent="Visual" unique_id=2015642224]
+texture = ExtResource("2_ax26v")
+region_enabled = true
+region_rect = Rect2(0, 0, 200, 200)
+
+[node name="Weapon" type="Sprite2D" parent="Visual" unique_id=1259147047]
+texture = ExtResource("3_lsqbn")
+region_enabled = true
+region_rect = Rect2(0, 0, 200, 200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=358146033]
+position = Vector2(0, 27)
+shape = SubResource("CapsuleShape2D_ax26v")
