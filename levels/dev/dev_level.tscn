@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://ddlss8us3dgao"]
+
+[ext_resource type="PackedScene" uid="uid://frpkw3hakeqa" path="res://actors/player/player.tscn" id="1"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(2000, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 400)
+
+[node name="DevLevel" type="Node2D" unique_id=1294615561]
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=463543929]
+position = Vector2(470, 500)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=831763026]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Visual" type="Polygon2D" parent="Floor" unique_id=1328805295]
+color = Color(0.3, 0.3, 0.35, 1)
+polygon = PackedVector2Array(-1000, -20, 1000, -20, 1000, 20, -1000, 20)
+
+[node name="WallLeft" type="StaticBody2D" parent="." unique_id=1945203484]
+position = Vector2(-30, 300)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft" unique_id=161758241]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="WallRight" type="StaticBody2D" parent="." unique_id=1760552328]
+position = Vector2(970, 300)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight" unique_id=438023927]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Player" parent="." unique_id=96968274 instance=ExtResource("1")]
+position = Vector2(200, 400)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=859760239]
+position = Vector2(470, 295)
