@@ -1,4 +1,4 @@
-## 待机：静止站立。可进入奔跑、跳跃，走出平台边缘时进入腾空。
+## 待机：静止站立。可进入奔跑、一段跳，走出平台边缘时进入下落。
 class_name PlayerIdleState
 extends State
 
@@ -11,8 +11,8 @@ func enter(_previous: StringName, _payload: Dictionary) -> void:
 func physics_update(_delta: float) -> void:
 	var player: Player = machine.actor as Player
 	if not player.is_on_floor():
-		request(&"Air", {"jump": false})
+		request(&"Fall", {"can_air_jump": true})
 	elif player.input.jump_pressed:
-		request(&"Air", {"jump": true})
+		request(&"Jump")
 	elif not is_zero_approx(player.input.move_axis):
 		request(&"Run")

@@ -29,6 +29,8 @@ signal died
 @export var move_speed: float = 240.0
 ## 起跳初速度（像素/秒，向上为负），取自八荒 BaseObject.jump_power。
 @export var jump_velocity: float = -540.0
+## 二段跳初速度相对一段跳的倍率。
+@export var double_jump_scale: float = 0.9
 
 var current_hp: int = 0
 var current_mp: int = 0

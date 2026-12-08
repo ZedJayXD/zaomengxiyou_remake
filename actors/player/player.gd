@@ -1,4 +1,5 @@
-## 玩家角色。移动/受击/死亡的具体行为在 StateMachine 的各状态子节点里；攻击状态在战斗模块接入时添加。
+## 玩家角色。移动/跳跃/受击/死亡的具体行为在 StateMachine 的各状态子节点里；攻击状态在战斗模块接入时添加。
+## 空中分为三个状态：Jump（一段跳）→ DoubleJump（二段跳，仅一次）→ Fall（自然下落或跳跃后开始下落）。
 ## 美术约定（沿用八荒）：原始贴图朝左，向右时用 scale.x = -1 翻转。
 class_name Player
 extends CharacterBody2D
@@ -13,13 +14,15 @@ class PlayerInput extends RefCounted:
 const GRAVITY: float = 980.0
 ## 单机模式下的本地玩家 id；接入 NetworkManager 后由它提供真实 peer id。
 const LOCAL_PEER_ID: int = 1
-## 各状态的占位着色，便于肉眼确认状态切换；接入动画后删除。
-const STATE_COLORS: Dictionary[StringName, Color] = {
-	&"Idle": Color(1.0, 1.0, 1.0),
-	&"Run": Color(1.0, 0.95, 0.6),
-	&"Air": Color(0.6, 0.8, 1.0),
-	&"Hurt": Color(1.0, 0.5, 0.5),
-	&"Dead": Color(0.45, 0.45, 0.45),
+## 各状态对应的动画名（AnimationPlayer 动画库中必须存在）；接入动画时在此登记。
+const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
+	&"Idle": &"idle",
+	&"Run": &"run",
+	&"Jump": &"jump",
+	&"DoubleJump": &"double_jump",
+	&"Fall": &"fall",
+	&"Hurt": &"hurt",
+	&"Dead": &"dead",
 }
 
 ## 属性模板（可选）。留空则使用 StatsBlock 默认值。
@@ -32,12 +35,18 @@ var input: PlayerInput = PlayerInput.new()
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var _visual: Node2D = $Visual
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 
 func _ready() -> void:
 	stats = base_stats.duplicate() as StatsBlock if base_stats != null else StatsBlock.new()
 	stats.died.connect(_on_died)
 	state_machine.state_changed.connect(_on_state_changed)
+	if OS.is_debug_build():
+		var debug_display: PlayerDebugStateDisplay = PlayerDebugStateDisplay.new()
+		# 必须先绑定再入树：add_child 会同步触发面板的 _ready()，届时 _player 不能为空。
+		debug_display.bind_player(self)
+		add_child(debug_display)
 
 
 func _physics_process(delta: float) -> void:
@@ -59,8 +68,15 @@ func move_horizontally(axis: float) -> void:
 		_visual.scale.x = -1.0 if axis > 0.0 else 1.0
 
 
-func jump() -> void:
-	velocity.y = stats.jump_velocity
+## 起跳。[param force_scale] 为初速度倍率，二段跳可传入小于 1 的值使高度低于一段跳。
+func jump(force_scale: float = 1.0) -> void:
+	velocity.y = stats.jump_velocity * force_scale
+
+
+## 供空中状态在落地时调用：按当前输入方向回到待机或奔跑。
+func request_landing_state() -> void:
+	var next_state: StringName = &"Run" if not is_zero_approx(input.move_axis) else &"Idle"
+	state_machine.transition_to(next_state)
 
 
 ## 被击中：进入受击状态。已死亡时忽略。
@@ -82,5 +98,6 @@ func _on_died() -> void:
 
 
 func _on_state_changed(_previous: StringName, current: StringName) -> void:
-	var color: Color = STATE_COLORS.get(current, Color.WHITE)
-	_visual.modulate = color
+	var animation_name: StringName = STATE_ANIMATIONS.get(current, &"")
+	if animation_name != &"":
+		animation_player.play(animation_name)
