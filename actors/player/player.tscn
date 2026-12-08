@@ -3,6 +3,12 @@
 [ext_resource type="Script" uid="uid://cvdxlwhui280x" path="res://actors/player/player.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://cq2oc66ohjcg7" path="res://assets/hero/role1/Role_1_Body_Empty.png" id="2_ax26v"]
 [ext_resource type="Texture2D" uid="uid://ciqr631iyckg0" path="res://assets/hero/role1/Role_1_Eq_Empty.png" id="3_lsqbn"]
+[ext_resource type="Script" uid="uid://br3gfjoukoae1" path="res://actors/components/state_machine.gd" id="4_fsm"]
+[ext_resource type="Script" uid="uid://dcxg2vbtrk5t" path="res://actors/player/states/idle_state.gd" id="5_idle"]
+[ext_resource type="Script" uid="uid://ddm8dcxo226dm" path="res://actors/player/states/run_state.gd" id="6_run"]
+[ext_resource type="Script" uid="uid://4qtvs4rebjh5" path="res://actors/player/states/air_state.gd" id="7_air"]
+[ext_resource type="Script" uid="uid://5cf6rgl8n4ry" path="res://actors/player/states/player_hurt_state.gd" id="8_hurt"]
+[ext_resource type="Script" uid="uid://dy7ydwfc3wtsb" path="res://actors/player/states/dead_state.gd" id="9_dead"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ax26v"]
 radius = 15.0
@@ -27,3 +33,22 @@ region_rect = Rect2(0, 0, 200, 200)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=358146033]
 position = Vector2(0, 27)
 shape = SubResource("CapsuleShape2D_ax26v")
+
+[node name="StateMachine" type="Node" parent="." unique_id=175200498]
+script = ExtResource("4_fsm")
+actor_path = NodePath("..")
+
+[node name="Idle" type="Node" parent="StateMachine" unique_id=1463894573]
+script = ExtResource("5_idle")
+
+[node name="Run" type="Node" parent="StateMachine" unique_id=593402825]
+script = ExtResource("6_run")
+
+[node name="Air" type="Node" parent="StateMachine" unique_id=1580818969]
+script = ExtResource("7_air")
+
+[node name="Hurt" type="Node" parent="StateMachine" unique_id=1446611481]
+script = ExtResource("8_hurt")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=1562305968]
+script = ExtResource("9_dead")

@@ -29,6 +29,10 @@ window/size/viewport_width=940
 window/size/viewport_height=590
 window/stretch/mode="canvas_items"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
+
 [input]
 
 move_left={

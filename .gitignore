@@ -2,6 +2,9 @@
 .godot/
 /android/
 
+# 第三方编辑器插件（本地 MCP 工具链，不入库）
+addons/godot_mcp/
+
 # System junk files
 .DS_Store
 desktop.ini
